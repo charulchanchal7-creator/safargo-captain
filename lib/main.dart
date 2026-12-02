@@ -11,6 +11,7 @@ import 'screens/captain_kyc_screen.dart';
 import 'screens/captain_login_screen.dart';
 import 'screens/captain_onboarding_screen.dart';
 import 'state/captain_controller.dart';
+import 'widgets/captain_vehicle_art.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -145,23 +146,36 @@ class _CaptainGateState extends State<_CaptainGate> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('GoTurant Captain • ${ctrl.captainCode}',
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17)),
+        title: Row(
+          children: [
+            const GoTurantCaptainOvalBadge(fontSize: 14),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                ctrl.captainCode,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14),
+              ),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             onPressed: ctrl.toggleTheme,
-            tooltip: ctrl.isDark ? 'White Mode' : 'Black-Gold Mode',
+            tooltip: ctrl.isDark ? 'White Mode' : 'Dark Mode',
             icon: Icon(
               ctrl.isDark ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-              color: AppTheme.primaryYellow,
+              color: ctrl.isDark ? AppTheme.primaryYellow : AppTheme.charcoal,
             ),
           ),
           TextButton(
             onPressed: ctrl.toggleLanguage,
             child: Text(
               ctrl.isHindi ? 'हिं | EN' : 'EN | हिं',
-              style: const TextStyle(
-                  color: AppTheme.primaryYellow, fontWeight: FontWeight.w800),
+              style: TextStyle(
+                color: ctrl.isDark ? AppTheme.primaryYellow : AppTheme.accentBlue,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],
@@ -217,7 +231,7 @@ class _CaptainSplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.charcoal,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -231,21 +245,50 @@ class _CaptainSplashScreen extends StatelessWidget {
                   curve: Curves.easeOutBack,
                   builder: (_, scale, child) =>
                       Transform.scale(scale: scale, child: child),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(28),
-                    child: Image.asset(
-                      'assets/images/captain_brand.jpg',
-                      width: 220,
-                      fit: BoxFit.contain,
-                    ),
+                  child: Column(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppTheme.accentBlue.withAlpha(65),
+                              blurRadius: 24,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(30),
+                          child: Image.asset(
+                            'assets/images/captain_brand.jpg',
+                            width: 118,
+                            height: 118,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      const GoTurantCaptainOvalBadge(fontSize: 26),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'DRIVE & EARN DAILY',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.4,
+                          color: Color(0xFF4B5563),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 22),
+                const SizedBox(height: 24),
                 const SizedBox(
                   width: 140,
                   child: LinearProgressIndicator(
                     color: Color(0xFFFFCA20),
-                    backgroundColor: Color(0xFF27272A),
+                    backgroundColor: Color(0xFFE5E7EB),
                   ),
                 ),
               ],

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../core/theme/app_theme.dart';
 import '../core/utils/logout_confirm.dart';
 import '../state/captain_controller.dart';
+import '../widgets/captain_vehicle_art.dart';
 
 class CaptainKycScreen extends StatefulWidget {
   const CaptainKycScreen({super.key});
@@ -542,7 +543,61 @@ class _CaptainKycScreenState extends State<CaptainKycScreen> {
         const Divider(height: 28),
         const Text('Vehicle Details (E-Rickshaw / Auto / Bike / Cab)',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final item in const [
+                ('e_rickshaw', 'E-Rickshaw'),
+                ('auto', 'Auto'),
+                ('bike', 'Bike / EV'),
+                ('cab', 'Mini Cab'),
+              ])
+                GestureDetector(
+                  onTap: () => setState(() {
+                    _vehicleCategory = item.$1;
+                    if (_vehicleCategory != 'bike') _isLowSpeedEv = false;
+                  }),
+                  child: Container(
+                    margin: const EdgeInsets.only(right: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: _vehicleCategory == item.$1
+                          ? AppTheme.primaryYellow.withAlpha(55)
+                          : const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: _vehicleCategory == item.$1
+                            ? AppTheme.primaryYellowDark
+                            : const Color(0xFFE2E8F0),
+                        width: _vehicleCategory == item.$1 ? 2 : 1,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        CaptainVehicleArt3D(
+                          category: item.$1,
+                          width: 54,
+                          height: 36,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          item.$2,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            color: AppTheme.charcoal,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           value: _vehicleCategory,
           items: const [

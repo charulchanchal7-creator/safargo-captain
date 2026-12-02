@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../core/theme/app_theme.dart';
 import '../services/osm_service.dart';
 import '../state/captain_controller.dart';
+import '../widgets/captain_vehicle_art.dart';
 
 class CaptainHomeScreen extends StatelessWidget {
   const CaptainHomeScreen({super.key});
@@ -15,19 +16,28 @@ class CaptainHomeScreen extends StatelessWidget {
     final ctrl = context.watch<CaptainController>();
     final activeTrip = ctrl.activeTrip;
     final cap = ctrl.captain;
+    final vehicleCategory = (cap?['vehicle_category'] ?? 'e_rickshaw').toString();
 
     final markers = <Marker>[
       Marker(
         point: ctrl.currentLocation,
-        width: 42,
-        height: 42,
+        width: 48,
+        height: 48,
         child: Container(
+          padding: const EdgeInsets.all(5),
           decoration: BoxDecoration(
-            color: AppTheme.primaryYellow,
+            color: Colors.white,
             shape: BoxShape.circle,
-            border: Border.all(color: AppTheme.charcoal, width: 2),
+            border: Border.all(color: AppTheme.primaryYellow, width: 2.5),
+            boxShadow: const [
+              BoxShadow(color: Color(0x45000000), blurRadius: 8, offset: Offset(0, 3)),
+            ],
           ),
-          child: const Icon(Icons.electric_rickshaw, color: AppTheme.charcoal),
+          child: CaptainVehicleArt3D(
+            category: vehicleCategory,
+            width: 30,
+            height: 22,
+          ),
         ),
       ),
       if (activeTrip != null) ...[
@@ -56,12 +66,26 @@ class CaptainHomeScreen extends StatelessWidget {
 
     return Column(
       children: [
-        // Duty & Availability Bar
+        // Duty & Availability Bar (Clean Light White / Dark Mode adaptive + 3D vehicle badge)
         Container(
-          color: AppTheme.charcoal,
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          decoration: BoxDecoration(
+            color: ctrl.isDark ? AppTheme.darkCard : Colors.white,
+            border: Border(
+              bottom: BorderSide(
+                color: ctrl.isDark ? Colors.white12 : const Color(0xFFE2E8F0),
+              ),
+            ),
+          ),
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
           child: Row(
             children: [
+              CaptainVehicleArt3D(
+                category: vehicleCategory,
+                width: 44,
+                height: 30,
+                podium: true,
+              ),
+              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,18 +98,23 @@ class CaptainHomeScreen extends StatelessWidget {
                               : 'OFFLINE'),
                       style: TextStyle(
                         color: ctrl.isOnRide
-                            ? AppTheme.primaryYellow
+                            ? AppTheme.primaryYellowDark
                             : (ctrl.isOnDutyFree
-                                ? const Color(0xFF4ADE80)
-                                : Colors.white70),
+                                ? AppTheme.ecoGreen
+                                : (ctrl.isDark
+                                    ? Colors.white70
+                                    : AppTheme.mutedText)),
                         fontWeight: FontWeight.w900,
                         fontSize: 15,
                       ),
                     ),
                     Text(
                       '${ctrl.captainCode} • ${cap?['vehicle_number'] ?? ''} • Wallet ₹${ctrl.walletBalance}',
-                      style:
-                          const TextStyle(color: Colors.white60, fontSize: 12),
+                      style: TextStyle(
+                        color: ctrl.isDark ? Colors.white60 : AppTheme.mutedText,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),

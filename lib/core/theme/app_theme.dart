@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 class AppTheme {
   AppTheme._();
 
-  static const Color primaryYellow = Color(0xFFFFC107);
-  static const Color primaryYellowDark = Color(0xFFFFA000);
+  static const Color primaryYellow = Color(0xFFFFCA20);
+  static const Color primaryYellowDark = Color(0xFFEAB308);
   static const Color charcoal = Color(0xFF18181B);
   static const Color darkBg = Color(0xFF09090B);
   static const Color darkCard = Color(0xFF141418);
   static const Color darkInput = Color(0xFF1E1E24);
-  static const Color scaffoldBg = Color(0xFFF6F7F9);
+  static const Color scaffoldBg = Color(0xFFF8FAFC);
   static const Color ecoGreen = Color(0xFF16A34A);
-  static const Color accentBlue = Color(0xFF2563EB);
+  static const Color accentBlue = Color(0xFF1B4388);
   static const Color dangerRed = Color(0xFFDC2626);
   static const Color mutedText = Color(0xFF6B7280);
 
@@ -24,19 +24,51 @@ class AppTheme {
         brightness: Brightness.light,
         primary: charcoal,
         secondary: primaryYellow,
+        surface: Colors.white,
       ),
       scaffoldBackgroundColor: scaffoldBg,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: charcoal,
-        foregroundColor: Colors.white,
+      cardTheme: CardTheme(
+        color: Colors.white,
         elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(18),
+          side: const BorderSide(color: Color(0xFFE2E8F0)),
+        ),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.white,
+        foregroundColor: charcoal,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: primaryYellow,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const IconThemeData(color: charcoal);
+          }
+          return const IconThemeData(color: Color(0xFF64748B));
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const TextStyle(
+              color: charcoal,
+              fontWeight: FontWeight.w800,
+              fontSize: 12,
+            );
+          }
+          return const TextStyle(color: Color(0xFF64748B), fontSize: 12);
+        }),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryYellow,
           foregroundColor: charcoal,
-          elevation: 0,
-          textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+          elevation: 2,
+          shadowColor: primaryYellow.withAlpha(110),
+          textStyle: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         ),

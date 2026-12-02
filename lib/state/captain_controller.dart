@@ -33,7 +33,7 @@ class CaptainController extends ChangeNotifier {
   String _supabaseAnonKey = AppConfig.supabaseAnonKey;
 
   bool _isHindi = false;
-  bool _isDark = true;
+  bool _isDark = false;
   String _pendingPhone = '';
   String _otpChannel = 'whatsapp';
   int _resendSeconds = 0;
@@ -144,7 +144,7 @@ class CaptainController extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       _isHindi = prefs.getBool('cap_hindi') ?? false;
-      _isDark = prefs.getBool('cap_dark') ?? true;
+      _isDark = prefs.getBool('cap_dark') ?? false;
       _seenOnboarding = prefs.getBool('cap_seen_onboarding') ?? false;
 
       final savedUrl = prefs.getString('supabase_url') ?? '';

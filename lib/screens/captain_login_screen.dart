@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../core/config/app_config.dart';
 import '../core/theme/app_theme.dart';
 import '../state/captain_controller.dart';
+import '../widgets/captain_vehicle_art.dart';
 
 class CaptainLoginScreen extends StatefulWidget {
   const CaptainLoginScreen({super.key});
@@ -113,7 +114,7 @@ class _CaptainLoginScreenState extends State<CaptainLoginScreen> {
     final ctrl = context.watch<CaptainController>();
 
     return Scaffold(
-      backgroundColor: AppTheme.charcoal,
+      backgroundColor: ctrl.isDark ? AppTheme.darkBg : Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -122,64 +123,83 @@ class _CaptainLoginScreenState extends State<CaptainLoginScreen> {
             children: [
               Row(
                 children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppTheme.primaryYellow,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.electric_rickshaw,
-                            size: 18, color: AppTheme.charcoal),
-                        SizedBox(width: 6),
-                        Text(
-                          'GoTurant Captain',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w900,
-                            color: AppTheme.charcoal,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  const GoTurantCaptainOvalBadge(fontSize: 17),
                   const Spacer(),
                   if (!AppConfig.hasBuiltInBackend)
                     IconButton(
                       onPressed: _openBackendDialog,
-                      icon: const Icon(Icons.settings, color: Colors.white),
+                      icon: Icon(
+                        Icons.settings,
+                        color: ctrl.isDark ? Colors.white : AppTheme.charcoal,
+                      ),
                     ),
+                  IconButton(
+                    onPressed: ctrl.toggleTheme,
+                    tooltip: ctrl.isDark ? 'White Mode' : 'Dark Mode',
+                    icon: Icon(
+                      ctrl.isDark ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+                      color: ctrl.isDark ? AppTheme.primaryYellow : AppTheme.charcoal,
+                    ),
+                  ),
                   TextButton(
                     onPressed: ctrl.toggleLanguage,
                     child: Text(
                       ctrl.isHindi ? 'हिं | EN' : 'EN | हिं',
-                      style: const TextStyle(
-                          color: AppTheme.primaryYellow,
-                          fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                        color: ctrl.isDark
+                            ? AppTheme.primaryYellow
+                            : AppTheme.accentBlue,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 16),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withAlpha(ctrl.isDark ? 90 : 20),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: Image.asset(
+                    'assets/images/earn_captains.jpg',
+                    height: 150,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
               Text(
                 ctrl.isHindi
                     ? 'कैप्टन पार्टनर लॉगिन'
                     : 'Captain Partner Login',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: ctrl.isDark ? Colors.white : AppTheme.charcoal,
                   fontSize: 26,
                   fontWeight: FontWeight.w900,
+                  letterSpacing: -0.5,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Text(
                 ctrl.isHindi
                     ? 'ई-रिक्शा, ऑटो, बाइक और कैब चलाकर रोज़ कमाएं'
                     : 'Drive E-Rickshaw, Auto, Bike or Cab & earn daily',
-                style: const TextStyle(color: Colors.white70, fontSize: 14),
+                style: TextStyle(
+                  color: ctrl.isDark ? Colors.white70 : AppTheme.mutedText,
+                  fontSize: 14,
+                ),
               ),
-              const SizedBox(height: 22),
+              const SizedBox(height: 18),
 
               if (!ctrl.isBackendConfigured)
                 Container(
@@ -194,11 +214,14 @@ class _CaptainLoginScreenState extends State<CaptainLoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Cloud Backend Not Connected',
                         style: TextStyle(
-                            color: AppTheme.primaryYellow,
-                            fontWeight: FontWeight.w800),
+                          color: ctrl.isDark
+                              ? AppTheme.primaryYellow
+                              : AppTheme.charcoal,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       ElevatedButton(
@@ -212,11 +235,20 @@ class _CaptainLoginScreenState extends State<CaptainLoginScreen> {
               Container(
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: ctrl.isDark ? AppTheme.darkCard : Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+                  color: ctrl.isDark ? AppTheme.darkCard : const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(22),
                   border: Border.all(
-                    color: AppTheme.primaryYellow.withAlpha(ctrl.isDark ? 120 : 0),
+                    color: ctrl.isDark
+                        ? AppTheme.primaryYellow.withAlpha(110)
+                        : const Color(0xFFE2E8F0),
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withAlpha(ctrl.isDark ? 60 : 12),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
