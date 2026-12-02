@@ -1,0 +1,95 @@
+name: Build GoTurant Captain APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build_android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.4'
+          channel: 'stable'
+      - name: Configure Android & iOS project & manifests
+        run: |
+          cp android/app/src/main/AndroidManifest.xml /tmp/AndroidManifest.xml.bak
+          cp ios/Runner/Info.plist /tmp/Info.plist.bak
+          rm -rf android ios
+          flutter create --org in.goturant --project-name goturant_captain --platforms=android,ios .
+          cp /tmp/AndroidManifest.xml.bak android/app/src/main/AndroidManifest.xml
+          cp /tmp/Info.plist.bak ios/Runner/Info.plist
+          if [ -f android/app/build.gradle ]; then sed -i 's/flutter\.minSdkVersion/21/g' android/app/build.gradle; fi
+          if [ -f android/app/build.gradle.kts ]; then sed -i 's/flutter\.minSdkVersion/21/g' android/app/build.gradle.kts; fi
+      - name: Configure consistent release keystore (no-uninstall updates)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > android/app/upload-keystore.jks
+            cat <<EOF > android/key.properties
+          storePassword=$KEYSTORE_PASS
+          keyPassword=$KEY_PASS
+          keyAlias=$KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+            python3 - <<'PY'
+          import os
+          for fname in ["android/app/build.gradle", "android/app/build.gradle.kts"]:
+              if not os.path.exists(fname):
+                  continue
+              txt = open(fname).read()
+              if "key.properties" in txt:
+                  continue
+              if fname.endswith(".kts"):
+                  header = 'import java.util.Properties\nimport java.io.FileInputStream\nval keystoreProps = Properties()\nval keystoreFile = rootProject.file("key.properties")\nif (keystoreFile.exists()) keystoreProps.load(FileInputStream(keystoreFile))\n\n'
+                  txt = header + txt
+                  signing = '''    signingConfigs {
+                  create("release") {
+                      if (keystoreFile.exists()) {
+                          keyAlias = keystoreProps.getProperty("keyAlias")
+                          keyPassword = keystoreProps.getProperty("keyPassword")
+                          storeFile = file(keystoreProps.getProperty("storeFile"))
+                          storePassword = keystoreProps.getProperty("storePassword")
+                      }
+                  }
+              }
+              buildTypes {'''
+                  txt = txt.replace("buildTypes {", signing, 1)
+                  txt = txt.replace('signingConfig = signingConfigs.getByName("debug")', 'signingConfig = if (keystoreFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")')
+              else:
+                  header = 'def keystoreProperties = new Properties()\ndef keystorePropertiesFile = rootProject.file("key.properties")\nif (keystorePropertiesFile.exists()) { keystoreProperties.load(new FileInputStream(keystorePropertiesFile)) }\n\n'
+                  txt = header + txt
+                  signing = '''    signingConfigs {
+                  release {
+                      if (keystorePropertiesFile.exists()) {
+                          keyAlias keystoreProperties['keyAlias']
+                          keyPassword keystoreProperties['keyPassword']
+                          storeFile file(keystoreProperties['storeFile'])
+                          storePassword keystoreProperties['storePassword']
+                      }
+                  }
+              }
+              buildTypes {'''
+                  txt = txt.replace("buildTypes {", signing, 1)
+                  txt = txt.replace("signingConfig signingConfigs.debug", "signingConfig keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug")
+              open(fname, "w").write(txt)
+          PY
+          fi
+      - run: flutter pub get
+      - run: dart run flutter_launcher_icons
+      - run: flutter build apk --release --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goturant-captain-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
