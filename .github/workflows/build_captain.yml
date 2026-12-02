@@ -54,8 +54,9 @@ jobs:
                   continue
               txt = open(fname).read()
               if fname.endswith(".kts"):
-                  header = 'import java.util.Properties\nimport java.io.FileInputStream\nval keystoreProps = Properties()\nval keystoreFile = rootProject.file("key.properties")\nif (keystoreFile.exists()) keystoreProps.load(FileInputStream(keystoreFile))\n\n'
-                  txt = header + txt
+                  header = 'val keystoreProps = java.util.Properties()\nval keystoreFile = rootProject.file("key.properties")\nif (keystoreFile.exists()) keystoreProps.load(java.io.FileInputStream(keystoreFile))\n\n'
+                  assert "android {" in txt, "Missing android block in build.gradle.kts"
+                  txt = txt.replace("android {", header + "android {", 1)
                   signing = '''    signingConfigs {
                   create("release") {
                       if (keystoreFile.exists()) {
@@ -76,8 +77,9 @@ jobs:
                   )
                   assert n >= 1, "Failed to replace debug signingConfig in build.gradle.kts"
               else:
-                  header = 'def keystoreProperties = new Properties()\ndef keystorePropertiesFile = rootProject.file("key.properties")\nif (keystorePropertiesFile.exists()) { keystoreProperties.load(new FileInputStream(keystorePropertiesFile)) }\n\n'
-                  txt = header + txt
+                  header = 'def keystoreProperties = new java.util.Properties()\ndef keystorePropertiesFile = rootProject.file("key.properties")\nif (keystorePropertiesFile.exists()) { keystoreProperties.load(new java.io.FileInputStream(keystorePropertiesFile)) }\n\n'
+                  assert "android {" in txt, "Missing android block in build.gradle"
+                  txt = txt.replace("android {", header + "android {", 1)
                   signing = '''    signingConfigs {
                   release {
                       if (keystorePropertiesFile.exists()) {
