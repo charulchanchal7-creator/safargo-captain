@@ -26,8 +26,19 @@ jobs:
           flutter create --org in.goturant --project-name goturant_captain --platforms=android,ios .
           cp /tmp/AndroidManifest.xml.bak android/app/src/main/AndroidManifest.xml
           cp /tmp/Info.plist.bak ios/Runner/Info.plist
-          if [ -f android/app/build.gradle ]; then sed -i 's/flutter\.minSdkVersion/21/g' android/app/build.gradle; fi
-          if [ -f android/app/build.gradle.kts ]; then sed -i 's/flutter\.minSdkVersion/21/g' android/app/build.gradle.kts; fi
+          python3 - <<'PY'
+          import os
+          for f in ["android/app/build.gradle", "android/app/build.gradle.kts"]:
+              if os.path.exists(f):
+                  s = open(f).read()
+                  # Flutter 3.27.4 template.dart mutates androidIdentifier with backticks when MainActivity.kt renders before build.gradle
+                  s = s.replace("`in`.goturant.goturant_captain", "in.goturant.goturant_captain")
+                  s = s.replace("flutter.minSdkVersion", "21")
+                  assert "`in`" not in s, f"Backticked keyword remained in {f}"
+                  assert "in.goturant.goturant_captain" in s, f"Missing expected app id in {f}"
+                  open(f, "w").write(s)
+                  print("Sanitized:", f)
+          PY
       - name: Configure consistent release keystore (no-uninstall updates)
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
