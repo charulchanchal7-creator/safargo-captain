@@ -810,7 +810,7 @@ class _CaptainEarningsScreenState extends State<CaptainEarningsScreen> {
               trailing: TextButton(
                 onPressed: () {
                   final msg = Uri.encodeComponent(
-                    'Join GoTurant Captain & earn daily with low commission! Use my referral code ${ctrl.myReferralCode} in KYC. Reward ₹${ctrl.referralBonusAmount} after ${ctrl.referralRequiredRides} completed rides! https://goturant.com',
+                    'Join GoTurant Captain & earn daily with low commission! Use my referral code ${ctrl.myReferralCode} in KYC. Reward ₹${ctrl.referralBonusAmount} after ${ctrl.referralRequiredRides} completed rides! https://goturant.dpdns.org',
                   );
                   launchUrl(Uri.parse('https://wa.me/?text=$msg'),
                       mode: LaunchMode.externalApplication);
